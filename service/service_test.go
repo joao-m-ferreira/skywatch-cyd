@@ -97,3 +97,18 @@ func TestParseUpstreamAdsbFiAircraftKey(t *testing.T) {
 		t.Fatalf("adsb.fi format not parsed: %v %+v", err, fl)
 	}
 }
+
+func TestHandlerRejectsNaN(t *testing.T) {
+	s := httptest.NewServer(newServer("http://127.0.0.1:1", "").routes())
+	defer s.Close()
+	for _, q := range []string{"lat=NaN", "lon=NaN", "radius_km=NaN", "n=NaN"} {
+		r, err := http.Get(s.URL + "/v1/flights?" + q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r.Body.Close()
+		if r.StatusCode != http.StatusBadRequest {
+			t.Errorf("%s: want 400 got %d", q, r.StatusCode)
+		}
+	}
+}

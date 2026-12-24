@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"os"
 	"strconv"
@@ -42,7 +43,12 @@ func qf(r *http.Request, k string, def float64) (float64, error) {
 	if v == "" {
 		return def, nil
 	}
-	return strconv.ParseFloat(v, 64)
+	f, err := strconv.ParseFloat(v, 64)
+	// NaN passes every range check, so reject it here.
+	if err == nil && math.IsNaN(f) {
+		return 0, fmt.Errorf("%s is not a number", k)
+	}
+	return f, err
 }
 
 // round2 limits coordinate precision sent upstream (~1 km) for privacy.
