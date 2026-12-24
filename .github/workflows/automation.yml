@@ -1,0 +1,58 @@
+# Weekly check failures become issues, and green minor/patch Dependabot PRs are merged.
+name: automation
+on:
+  workflow_run:
+    workflows: ["ci"]
+    types: [completed]
+permissions:
+  actions: read
+  checks: read
+  statuses: read
+  issues: write
+  contents: write
+  pull-requests: write
+jobs:
+  merge-dependabot:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      startsWith(github.event.workflow_run.head_branch, 'dependabot/') &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge a minor or patch update when every check passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          pr=$(gh pr list -R "$REPO" --head "$BRANCH" --state open --author app/dependabot --json number -q '.[0].number')
+          if [ -z "$pr" ]; then echo "no open Dependabot PR"; exit 0; fi
+          authors=$(gh api "repos/$REPO/pulls/$pr/commits" --jq '[.[].author.login] | unique | join(",")')
+          if [ "$authors" != "dependabot[bot]" ]; then echo "has other commits: left for review"; exit 0; fi
+          types=$(gh api "repos/$REPO/commits/$SHA" --jq .commit.message | grep -o 'version-update:semver-[a-z]*' || true)
+          if [ -z "$types" ] || grep -q major <<< "$types"; then echo "major or unknown update: left for review"; exit 0; fi
+          not_ok=$(gh pr view "$pr" -R "$REPO" --json statusCheckRollup --jq '[.statusCheckRollup[] | (.conclusion // .state) | select(. != "SUCCESS" and . != "SKIPPED" and . != "NEUTRAL")] | length')
+          if [ "$not_ok" != 0 ]; then echo "other checks not green yet"; exit 0; fi
+          gh pr merge "$pr" -R "$REPO" --merge --delete-branch --match-head-commit "$SHA"
+  report-failure:
+    if: github.event.workflow_run.event == 'schedule' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Open or update an issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NAME: ${{ github.event.workflow_run.name }}
+          URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+          title="Weekly check failed: $NAME"
+          number=$(gh issue list -R "$REPO" --state open --search "in:title \"$title\"" --json number -q '.[0].number')
+          if [ -n "$number" ]; then
+            gh issue comment "$number" -R "$REPO" --body "Failed again: $URL"
+          else
+            gh issue create -R "$REPO" --title "$title" --body "The scheduled run failed: $URL"
+          fi
