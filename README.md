@@ -1,5 +1,7 @@
 # skywatch-cyd
 
+![skywatch-cyd](docs/cover.svg)
+
 **Nearby flights on a €15 touchscreen: standalone, no server.** An ESP32-2432S028 ("Cheap Yellow
 Display") fetches the aircraft around you from open ADS-B data and shows them one at a time: airline,
 type, route, altitude, speed, distance, a compass, and a shaded 3D model in the airline's livery
