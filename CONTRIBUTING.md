@@ -8,6 +8,7 @@ together) and [docs/core-beliefs.md](docs/core-beliefs.md) (the engineering prin
 | Task | Command |
 |---|---|
 | set up the toolchain | `scripts/setup.sh` |
+| lint, tests and docs check | `scripts/dev check` |
 | test | `scripts/test.sh` (Go tests + host-side firmware tests, no network) |
 | lint | `scripts/lint.sh` (gofmt, go vet, `g++ -Wall -Wextra -Werror -pedantic`) |
 | format | `scripts/format.sh` |
