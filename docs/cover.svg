@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" aria-label="skywatch-cyd">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(220,65%,38%)"/><stop offset="1" stop-color="hsl(270,70%,22%)"/></linearGradient></defs>
+<rect width="1200" height="360" rx="24" fill="url(#g)"/>
+<circle cx="1110" cy="40" r="150" fill="#fff" fill-opacity="0.06"/><circle cx="1010" cy="350" r="110" fill="#fff" fill-opacity="0.05"/>
+<circle cx="200" cy="180" r="125" fill="#fff" fill-opacity="0.14"/>
+<text x="200" y="228" font-size="135" text-anchor="middle">✈️</text>
+<text x="390" y="148" font-size="46" font-weight="700" fill="#fff">skywatch-cyd</text>
+<text x="390" y="212" font-size="24" fill="#fff" fill-opacity="0.9">Nearby flights on a small ESP32 touchscreen: airline,</text><text x="390" y="246" font-size="24" fill="#fff" fill-opacity="0.9">aircraft type, route and a 3D model in the airline's</text><text x="390" y="280" font-size="24" fill="#fff" fill-opacity="0.9">colours. Flash it from your browser.</text>
+</svg>
